@@ -437,6 +437,11 @@ h1 {
   padding-top: 1rem;
 }
 
+.slide__bars--horizontal {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .slide__bar-column {
   display: flex;
   flex-direction: column;
