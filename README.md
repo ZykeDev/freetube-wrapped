@@ -1,17 +1,12 @@
 # FreeTube Wrapped
 
-An end-of-year recap for your FreeTube history, shown as a slide-style animated summary of what
-you actually watched.
+An end-of-year recap for your FreeTube history, shown as a slide-style animated summary like YouTube's yearly Wrapped.
 
-FreeTube has no account behind it, so there is no yearly wrap-up from YouTube to look at. This
-builds one from the history file FreeTube exports.
-
-**Use it at <https://zykedev.github.io/freetube-wrapped/>** — nothing to install.
+**Use it at <https://zykedev.github.io/freetube-wrapped/>**.
 
 ## Privacy
 
-It runs entirely in the browser. The history file is read locally in the tab, never uploaded, and
-nothing survives closing the page. No accounts, no backend, no telemetry.
+This will require you to load your FreeTube watching history file, but it runs entirely in the browser.
 
 ## License
 
