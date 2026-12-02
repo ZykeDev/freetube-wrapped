@@ -11,7 +11,6 @@
  * @property {Array<{ authorId: string, author: string, count: number }>} topChannels
  * @property {Array<{ topic: string, count: number }>} topics
  * @property {Array<{ month: number, label: string, count: number }>} watchedPerMonth
- * @property {{ videoId: string, title: string, count: number }} mostRewatchedVideo
  * @property {{ day: string, label: string, count: number } | null} busiestDay
  * @property {number} daysWithActivity
  * @property {Object} firstWatch First watch of the period, or null.
@@ -198,26 +197,6 @@ export function getBusiestDay(entries) {
 }
 
 /**
- * The video watched most often in the given entries.
- *
- * @param {Array<Object>} entries
- * @returns {{ videoId: string, title: string, count: number }}
- */
-export function getMostRewatchedVideo(entries) {
-  const byVideo = new Map();
-
-  for (const entry of entries) {
-    const current = byVideo.get(entry.videoId) ?? { videoId: entry.videoId, title: entry.title ?? '', count: 0 };
-    current.count += 1;
-    byVideo.set(entry.videoId, current);
-  }
-
-  const top = [...byVideo.values()].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title))[0];
-
-  return top ?? { videoId: '', title: '', count: 0 };
-}
-
-/**
  * Number of distinct days with at least one watch in the given entries (UTC).
  *
  * @param {Array<Object>} entries
@@ -334,7 +313,6 @@ export function computeStats(entries) {
     topChannels: getTopChannels(entries, 5),
     topics: getTopicCounts(entries, 5),
     watchedPerMonth: getWatchedPerMonth(entries),
-    mostRewatchedVideo: getMostRewatchedVideo(entries),
     busiestDay: getBusiestDay(entries),
     daysWithActivity: getDaysWithActivity(entries),
     firstWatch: getFirstWatch(entries),

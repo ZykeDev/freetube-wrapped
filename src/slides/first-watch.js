@@ -19,17 +19,32 @@ export function renderFirstWatch(ctx) {
       first.timeWatched,
     ).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.`;
 
+    const link = document.createElement('a');
+    link.className = 'slide__embed-link';
+    link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(first.videoId)}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+
+    const thumbnail = document.createElement('img');
+    thumbnail.className = 'slide__embed';
+    thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(first.videoId)}/hqdefault.jpg`;
+    thumbnail.alt = `Thumbnail: ${first.title ?? first.videoId}`;
+    thumbnail.loading = 'lazy';
+
+    link.appendChild(thumbnail);
+
     const embed = document.createElement('div');
-    embed.className = 'slide__embed';
+    embed.className = 'slide__embed-frame';
 
     const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube.com/embed/${first.videoId}`;
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(first.videoId)}`;
     iframe.title = `Video: ${first.title ?? first.videoId}`;
+    iframe.loading = 'lazy';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
     iframe.allowFullscreen = true;
 
     embed.appendChild(iframe);
-    slide.append(heading, lede, embed);
+    slide.append(heading, lede, embed, link);
   } else {
     slide.append(heading, lede);
   }
