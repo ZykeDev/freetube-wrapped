@@ -1,5 +1,8 @@
 name: Deploy to GitHub Pages
 
+# Git-flow model: `main` is the production line and only receives merges from `release/*` and
+# `hotfix/*`. So deploying on pushes to `main` means "publishing a release", and work in progress
+# on `develop` or `feature/*` is never public.
 on:
   push:
     branches: [main]
