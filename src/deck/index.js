@@ -26,7 +26,9 @@ export function createDeck({ mount, slides, ctx, onChange }) {
 
   function render() {
     const slide = slides[Math.min(index, slides.length - 1)];
-    mount.replaceChildren(buildDots(), slide.render(ctx));
+    const slideElement = slide.render(ctx);
+    slideElement.classList.add('deck__slide');
+    mount.replaceChildren(buildDots(), slideElement);
   }
 
   function buildDots() {
