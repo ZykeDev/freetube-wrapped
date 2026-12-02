@@ -519,6 +519,30 @@ h1 {
   font-size: 0.85rem;
 }
 
+.deck__dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.deck__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text-muted);
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.deck__dot.is-active {
+  width: 1.25rem;
+  opacity: 1;
+  background: var(--accent);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .page {
     animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
