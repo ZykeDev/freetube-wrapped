@@ -1,11 +1,12 @@
 /**
  * History file ingestion: drag-and-drop + file picker for FreeTube history exports.
  *
- * Phase 1 scope of the ingestion step. We only know the *shape* of the accepted input for now —
- * FreeTube history exports are SQLite databases with a `.db` extension — so this module checks
- * the file name and the SQLite magic header, keeps accepted files in the browser Cache API (so a
- * page reload doesn't lose them), and reports human-readable outcomes. The actual reader and
- * normalizer arrive in later phases; tools like sql.js can be integrated then.
+ * Phase 1 scope of the ingestion step. FreeTube history exports have shown up as SQLite
+ * databases and as JSON/JSON-lines history files, so this module accepts the `.db` files we
+ * know from the FreeTube export flow and sniffs the payload to pick the format. It keeps
+ * accepted files in the browser Cache API (so a page reload doesn't lose them), and reports
+ * human-readable outcomes. The actual readers/normalizers arrive in later phases; tools like
+ * sql.js can be integrated then.
  */
 
 import { formatBytes } from './formatters.js';
@@ -19,6 +20,8 @@ const CACHE_NAME = 'freetube-wrapped';
 const CACHE_KEY = 'history/freetube-history';
 const GENERIC_HISTORY_NAME = 'history.db';
 const HISTORY_CONTENT_TYPE = 'application/x-freetube-history';
+const FORMAT_SQLITE = 'sqlite';
+const FORMAT_JSON = 'json';
 
 function openCache() {
   if (typeof caches === 'undefined') {
@@ -98,6 +101,22 @@ async function hasSqliteHeader(file) {
   return hasMagic;
 }
 
+async function sniffHistoryFormat(file) {
+  if (await hasSqliteHeader(file)) {
+    return FORMAT_SQLITE;
+  }
+
+  // History files written as JSON (a single JSON value or JSON lines) start with `{` or `[`.
+  const firstByte = new Uint8Array(await file.slice(0, 1).arrayBuffer())[0];
+  const firstChar = firstByte ?? 0;
+
+  if (firstChar === 0x7b || firstChar === 0x5b) {
+    return FORMAT_JSON;
+  }
+
+  return null;
+}
+
 function isAcceptedHistoryFileName(name) {
   return name.toLowerCase().endsWith(ACCEPTED_EXTENSION);
 }
@@ -116,25 +135,25 @@ export function initUpload({ onFileAccepted, onError }) {
     meta.textContent = `${file.name} · ${formatBytes(file.size)}`;
   }
 
-  async function handleFile(file) {
+  async function handleFile(file, source = 'user') {
     if (!isAcceptedHistoryFileName(file.name)) {
       onError?.(
-        `"${file.name}" can't be loaded — FreeTube history exports are SQLite databases with a .db extension, and only those are accepted for now.`,
+        `"${file.name}" can't be loaded — FreeTube history exports are SQLite databases or JSON history files with a .db extension, and only those are accepted for now.`,
       );
       return;
     }
 
-    const isDatabase = await hasSqliteHeader(file);
+    const format = await sniffHistoryFormat(file);
 
-    if (!isDatabase) {
-      onError?.(`"${file.name}" doesn't look like a FreeTube history database — expected a SQLite header. Nothing was loaded.`);
+    if (!format) {
+      onError?.(`"${file.name}" doesn't look like a FreeTube history file — expected a SQLite database or JSON history export. Nothing was loaded.`);
       return;
     }
 
-    const stored = await storeHistoryFile(file);
+    const stored = source === 'user' ? await storeHistoryFile(file) : true;
 
     renderFileMeta(file);
-    onFileAccepted?.(file, { source: 'user', stored });
+    onFileAccepted?.(file, { source, stored, format });
   }
 
   function setDragOver(isOver) {
@@ -193,7 +212,6 @@ export function initUpload({ onFileAccepted, onError }) {
       return;
     }
 
-    renderFileMeta(file);
-    onFileAccepted?.(file, { source: 'restore', stored: true });
+    void handleFile(file, 'restore');
   });
 }

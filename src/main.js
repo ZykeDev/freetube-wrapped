@@ -18,8 +18,8 @@ initUpload({
     const size = formatBytes(file.size);
     const message =
       info.source === 'restore'
-        ? `${file.name} restored from browser cache (${size}) — ready for parsing.`
-        : `${file.name} accepted (${size}) — caching for this browser.`;
+        ? `${file.name} restored from browser cache (${size}) — ready for parsing (format: ${info.format}).`
+        : `${file.name} accepted (${size}) — caching for this browser (format: ${info.format}).`;
 
     status.textContent = message;
     status.dataset.state = 'ready';
