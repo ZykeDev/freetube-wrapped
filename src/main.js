@@ -1,23 +1,31 @@
 /**
  * App bootstrap.
  *
- * Deliberately tiny for now: it only wires the theme toggle and proves that the static bundle is
- * served correctly from whatever path GitHub Pages hands us (`/freetube-wrapped/` in production,
- * `/` locally).
+ * Wires the theme and the history-ingestion screen. The rest of the pipeline (parse, analyze,
+ * slides) plugs in here as later phases land.
  */
 
 import { initTheme } from './theme.js';
-
-const VERSION = '0.0.0';
-
-initTheme();
+import { initUpload } from './ui/upload.js';
+import { formatBytes } from './ui/formatters.js';
 
 const status = document.querySelector('[data-status]');
 
-if (status) {
-  // Directory the page was served from, so a wrong `base` is visible at a glance.
-  const servedFrom = window.location.pathname.replace(/[^/]*$/, '');
+initTheme();
 
-  status.textContent = `Hello, world — v${VERSION}, served from ${servedFrom}`;
-  status.dataset.state = 'ready';
-}
+initUpload({
+  onFileAccepted: (file, info) => {
+    const size = formatBytes(file.size);
+    const message =
+      info.source === 'restore'
+        ? `${file.name} restored from browser cache (${size}) — ready for parsing.`
+        : `${file.name} accepted (${size}) — caching for this browser.`;
+
+    status.textContent = message;
+    status.dataset.state = 'ready';
+  },
+  onError: (message) => {
+    status.textContent = message;
+    status.dataset.state = 'error';
+  },
+});

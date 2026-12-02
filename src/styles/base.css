@@ -24,6 +24,7 @@
   --text-soft: #ddd;
   --text-muted: #999;
   --border: rgb(255 255 255 / 8%);
+  --border-strong: rgb(255 255 255 / 20%);
   --shadow: 0 0.75rem 2rem rgb(0 0 0 / 55%);
   --header-shadow: 0 0.625rem 2rem rgb(0 0 0 / 30%);
 
@@ -62,6 +63,7 @@
   --text-soft: #424242;
   --text-muted: #757575;
   --border: rgb(0 0 0 / 8%);
+  --border-strong: rgb(0 0 0 / 12%);
   --shadow: 0 0.75rem 2rem rgb(200 200 200 / 75%);
   --header-shadow: 0 0.625rem 2rem rgb(0 0 0 / 30%);
 
@@ -248,6 +250,83 @@ h1 {
 .status[data-state='ready'] {
   border-left-color: var(--accent);
   color: var(--text);
+}
+
+.status[data-state='error'] {
+  border-left-color: var(--brand-red);
+}
+
+/* ---------- History upload ---------- */
+
+.upload {
+  margin-top: 2.5rem;
+}
+
+.upload__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.upload__lede {
+  margin: 0 0 1rem;
+  color: var(--text-soft);
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2rem 1.25rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--card-sunken);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.dropzone:hover,
+.dropzone:focus-within {
+  border-color: var(--brand-blue);
+}
+
+.dropzone.is-drag-over {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card-sunken));
+}
+
+.dropzone__title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.dropzone__hint {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.dropzone__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.upload__meta {
+  margin: 0.75rem 0 0;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: no-preference) {

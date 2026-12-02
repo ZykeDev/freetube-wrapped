@@ -86,7 +86,23 @@
         A recap built from your own FreeTube history. It never leaves this browser tab — no
         accounts, no uploads, no telemetry.
       </p>
-      <p class="status" data-status role="status">Loading…</p>
+      <section class="upload" aria-labelledby="upload-heading">
+        <h2 class="upload__heading" id="upload-heading">Step 1 — Load your history</h2>
+        <p class="upload__lede">
+          Drop your FreeTube history export below, or pick a file. FreeTube keeps watch history in
+          a SQLite database, so only <code>.db</code> files are accepted for now.
+        </p>
+
+        <label class="dropzone" data-dropzone>
+          <input type="file" accept=".db" data-file-input />
+          <span class="dropzone__title">Drop your <code>history.db</code> here</span>
+          <span class="dropzone__hint">Drag &amp; drop or click to browse — .db files only</span>
+        </label>
+
+        <p class="upload__meta" data-upload-meta hidden></p>
+      </section>
+
+      <p class="status" data-status role="status">Drop your FreeTube history file to begin.</p>
     </main>
   </body>
 </html>
