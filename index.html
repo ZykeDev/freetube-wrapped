@@ -90,7 +90,7 @@
         <h2 class="upload__heading" id="upload-heading">Step 1 — Load your history</h2>
         <p class="upload__lede">
           Drop your FreeTube history export below, or pick a file. FreeTube keeps watch history in
-          a SQLite database, so only <code>.db</code> files are accepted for now.
+          a database file, so only <code>.db</code> files are accepted for now.
         </p>
 
         <label class="dropzone" data-dropzone>
@@ -103,6 +103,18 @@
       </section>
 
       <p class="status" data-status role="status">Drop your FreeTube history file to begin.</p>
+
+      <div class="deck" data-deck></div>
+
+      <div class="deck__nav" data-deck-nav-wrap hidden>
+        <button class="deck__nav-button" type="button" data-deck-nav="prev" aria-label="Previous slide">
+          ‹
+        </button>
+        <span class="deck__counter" data-deck-counter></span>
+        <button class="deck__nav-button" type="button" data-deck-nav="next" aria-label="Next slide">
+          ›
+        </button>
+      </div>
     </main>
   </body>
 </html>

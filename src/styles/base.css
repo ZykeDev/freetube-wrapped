@@ -329,6 +329,196 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* ---------- Recap deck ---------- */
+
+.deck {
+  margin-top: 2.5rem;
+}
+
+.deck:empty {
+  display: none;
+}
+
+.slide {
+  /* No slide animations yet; transitions land in a later polish phase.
+     prefers-reduced-motion already disables motion globally. */
+  animation: none;
+}
+
+.slide__heading {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.slide__value {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.slide__eyebrow {
+  margin: 0 0 1rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.slide__lede {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.slide__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.slide__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.slide__list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card-sunken);
+}
+
+.slide__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.slide__rank {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.slide__channel {
+  font-weight: 600;
+}
+
+.slide__count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.slide__bars--vertical {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+  height: 12rem;
+  padding-top: 1rem;
+}
+
+.slide__bar-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  height: 100%;
+}
+
+.slide__bar {
+  width: 2.5rem;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand-blue);
+}
+
+.slide__bar-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.slide__bar-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr 2rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.slide__bar-label {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.slide__bar-track {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--card-sunken);
+  overflow: hidden;
+}
+
+.slide__bar-fill {
+  height: 100%;
+  background: var(--brand-blue);
+  border-radius: 999px;
+}
+
+.slide__bar-count {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.deck__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+
+.deck__nav-button {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--card-sunken);
+  color: var(--text);
+  padding: 0.35rem 0.9rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.deck__nav-button:hover {
+  background: var(--header-hover);
+}
+
+.deck__counter {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .page {
     animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
