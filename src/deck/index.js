@@ -2,12 +2,12 @@
  * Minimal slide deck: renders the current slide, navigates between them.
  *
  * Phase 3 scope so far: instant slide swaps (no transitions yet), next/prev + keyboard
- * navigation, progress dots, swipe and wheel navigation, deep links. Slide transitions and
- * animations land in a later polish phase.
+ * navigation, progress dots, swipe and deep links. Slide transitions and animations land in a
+ * later polish phase. Scroll-wheel navigation was removed on purpose: the recap is a linear,
+ * tap-friendly experience, and a wheel handler felt like accidental control.
  */
 
 const SWIPE_THRESHOLD_PX = 50;
-const WHEEL_THRESHOLD = 100;
 
 export function createDeck({ mount, slides, ctx, onChange }) {
   let index = readHashIndex();
@@ -93,7 +93,6 @@ export function createDeck({ mount, slides, ctx, onChange }) {
   function destroy() {
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('hashchange', handleHashChange);
-    mount.removeEventListener('wheel', handleWheel);
     mount.removeEventListener('touchstart', handleTouchStart);
     mount.removeEventListener('touchend', handleTouchEnd);
   }
@@ -110,14 +109,6 @@ export function createDeck({ mount, slides, ctx, onChange }) {
 
   function handleHashChange() {
     goTo(readHashIndex());
-  }
-
-  function handleWheel(event) {
-    if (event.deltaY > WHEEL_THRESHOLD) {
-      next();
-    } else if (event.deltaY < -WHEEL_THRESHOLD) {
-      prev();
-    }
   }
 
   let touchStartX = 0;
@@ -141,7 +132,6 @@ export function createDeck({ mount, slides, ctx, onChange }) {
 
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('hashchange', handleHashChange);
-  mount.addEventListener('wheel', handleWheel, { passive: false });
   mount.addEventListener('touchstart', handleTouchStart, { passive: true });
   mount.addEventListener('touchend', handleTouchEnd, { passive: true });
   render();

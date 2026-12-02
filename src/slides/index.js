@@ -1,6 +1,5 @@
 import { renderFirstWatch } from './first-watch.js';
 import { renderLongestSession } from './longest-session.js';
-import { renderMostRewatched } from './most-rewatched.js';
 import { renderTopChannels } from './top-channels.js';
 import { renderTotalWatchTime } from './total-watch-time.js';
 import { renderTopics } from './topics.js';
@@ -21,7 +20,6 @@ export function createSlides() {
     { id: 'total-watch-time', render: renderTotalWatchTime },
     { id: 'first-watch', render: renderFirstWatch },
     { id: 'longest-session', render: renderLongestSession },
-    { id: 'most-rewatched', render: renderMostRewatched },
     { id: 'topics', render: renderTopics },
     { id: 'months', render: renderMonths },
     { id: 'weekday-split', render: renderWeekdaySplit },

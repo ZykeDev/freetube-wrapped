@@ -15,6 +15,17 @@ export function renderLongestSession(ctx) {
   value.className = 'slide__value';
   value.textContent = formatDuration(ctx.stats.longestSession?.watchSeconds ?? 0);
 
-  slide.append(heading, value);
+  const lede = document.createElement('p');
+  lede.className = 'slide__lede';
+
+  const session = ctx.stats.longestSession;
+
+  if (session) {
+    lede.textContent = `From ${new Date(session.start).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} to ${new Date(
+      session.end,
+    ).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.`;
+  }
+
+  slide.append(heading, value, lede);
   return slide;
 }

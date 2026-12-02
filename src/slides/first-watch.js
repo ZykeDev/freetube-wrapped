@@ -18,10 +18,21 @@ export function renderFirstWatch(ctx) {
     lede.textContent = `Your first watch this year was "${first.title ?? first.videoId}" on ${new Date(
       first.timeWatched,
     ).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.`;
+
+    const embed = document.createElement('div');
+    embed.className = 'slide__embed';
+
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube.com/embed/${first.videoId}`;
+    iframe.title = `Video: ${first.title ?? first.videoId}`;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+
+    embed.appendChild(iframe);
+    slide.append(heading, lede, embed);
   } else {
-    lede.textContent = 'No watches found for this year.';
+    slide.append(heading, lede);
   }
 
-  slide.append(heading, lede);
   return slide;
 }

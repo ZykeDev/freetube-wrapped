@@ -381,6 +381,14 @@ h1 {
   font-size: 0.85rem;
 }
 
+.slide__embed {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--card-sunken);
+}
+
 .slide__list {
   margin: 0;
   padding: 0;
