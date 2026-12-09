@@ -25,6 +25,7 @@
       }
     </script>
     <link rel="stylesheet" href="./src/styles/base.css" />
+    <link rel="stylesheet" href="./src/styles/story.css" />
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
@@ -105,21 +106,11 @@
         <p class="analyzing__status" role="status">Analyzing your history…</p>
       </section>
 
-      <div class="deck" data-deck></div>
-
-      <div class="deck__nav" data-deck-nav-wrap hidden>
-        <button class="deck__nav-button" type="button" data-deck-nav="prev" aria-label="Previous slide">
-          ‹
-        </button>
-        <span class="deck__counter" data-deck-counter></span>
-        <button class="deck__nav-button" type="button" data-deck-nav="next" aria-label="Next slide">
-          ›
-        </button>
-      </div>
+      <div class="story-root" data-story hidden></div>
     </main>
 
     <footer class="site-footer">
-      <p class="site-footer__version" aria-label="Release version">v0.1.1 | 2026 | built by <a href="https://x.com/zyke__" target="_blank" class="no-text-decoration">@zyke</a></p>
+      <p class="site-footer__version" aria-label="Release version">v1.0.0 | 2026 | built by <a href="https://x.com/zyke__" target="_blank" class="no-text-decoration">@zyke</a></p>
     </footer>
   </body>
 </html>

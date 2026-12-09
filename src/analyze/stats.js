@@ -12,14 +12,20 @@
  * @property {Array<{ topic: string, count: number }>} topics
  * @property {Array<{ month: number, label: string, count: number }>} watchedPerMonth
  * @property {{ day: string, label: string, count: number } | null} busiestDay
+ * @property {{ month: number, label: string, count: number } | null} busiestMonth
  * @property {{ hour: number, label: string, count: number } | null} busiestHour
+ * @property {{ label: string, count: number } | null} busiestWeekday
  * @property {number} daysWithActivity
  * @property {Object | null} firstWatch First watch of the period, or null.
  * @property {{ start: number, end: number, watchSeconds: number } | null} longestSession
  * @property {{ start: number, end: number, gapSeconds: number } | null} longestGap
  * @property {Array<{ label: string, count: number }>} watchedByWeekday
+ * @property {number[]} watchedByHour Watch counts per hour of day (0-23, UTC).
+ * @property {Array<{ label: string, seconds: number }>} averageWatchSecondsPerWeekday Average
+ * consumed watch seconds per weekday (Monday..Sunday), 0 when the user never watched that day.
  * @property {{ weekday: number, weekend: number }} weekdayWeekendSplit
  * @property {number} lateNightWatchCount Watches between 00:00 and 04:59 UTC.
+ * @property {number} averageCompletion Mean watched fraction (0-1) of entries with a length.
  */
 
 const TOPIC_RULES = [
@@ -201,6 +207,68 @@ export function getBusiestDay(entries) {
 }
 
 /**
+ * The month with the most watches in the given entries, or null when there is no watch.
+ *
+ * @param {Array<Object>} entries
+ * @returns {{ month: number, label: string, count: number } | null}
+ */
+export function getBusiestMonth(entries) {
+  let busiest = null;
+
+  for (const bucket of getWatchedPerMonth(entries)) {
+    if (!busiest || bucket.count > busiest.count) {
+      busiest = bucket;
+    }
+  }
+
+  return busiest;
+}
+
+/**
+ * The weekday with the most watches, or null when there is no watch timestamp.
+ *
+ * @param {Array<Object>} entries
+ * @returns {{ label: string, count: number } | null}
+ */
+export function getBusiestWeekday(entries) {
+  let busiest = null;
+
+  for (const bucket of getWatchedByWeekday(entries)) {
+    if (!busiest || bucket.count > busiest.count) {
+      busiest = bucket;
+    }
+  }
+
+  return busiest && busiest.count > 0 ? busiest : null;
+}
+
+/**
+ * Mean watched fraction (0-1) across entries that have a video length. Entries with no length
+ * are skipped so live streams and unknown durations don't drag the average down.
+ *
+ * @param {Array<Object>} entries
+ * @returns {number}
+ */
+export function getAverageCompletion(entries) {
+  let total = 0;
+  let counted = 0;
+
+  for (const entry of entries) {
+    const length = entry.lengthSeconds ?? 0;
+    const progress = Math.min(entry.watchProgress ?? 0, length);
+
+    if (length <= 0 || progress <= 0) {
+      continue;
+    }
+
+    total += progress / length;
+    counted += 1;
+  }
+
+  return counted > 0 ? total / counted : 0;
+}
+
+/**
  * Number of distinct days with at least one watch in the given entries (UTC).
  *
  * @param {Array<Object>} entries
@@ -343,6 +411,58 @@ export function getBusiestHour(entries) {
 }
 
 /**
+ * Watch counts per hour of the day (0-23, UTC). Used for the viewing-clock card.
+ *
+ * @param {Array<Object>} entries
+ * @returns {number[]}
+ */
+export function getWatchedByHour(entries) {
+  const counts = new Array(24).fill(0);
+
+  for (const entry of entries) {
+    if (!entry.timeWatched) {
+      continue;
+    }
+
+    counts[new Date(entry.timeWatched).getUTCHours()] += 1;
+  }
+
+  return counts;
+}
+
+/**
+ * Average consumed watch seconds per weekday (Monday..Sunday), derived from the watches that
+ * landed on each weekday. Zero for weekdays the user never watched on.
+ *
+ * @param {Array<Object>} entries
+ * @returns {Array<{ label: string, seconds: number }>}
+ */
+export function getAverageWatchSecondsPerWeekday(entries) {
+  const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const sums = new Array(7).fill(0);
+  const daySets = Array.from({ length: 7 }, () => new Set());
+
+  for (const entry of entries) {
+    if (!entry.timeWatched) {
+      continue;
+    }
+
+    const index = (new Date(entry.timeWatched).getUTCDay() + 6) % 7;
+    sums[index] += Math.min(entry.watchProgress ?? 0, entry.lengthSeconds ?? 0);
+    daySets[index].add(new Date(entry.timeWatched).toISOString().slice(0, 10));
+  }
+
+  const averages = [];
+
+  for (let index = 0; index < labels.length; index += 1) {
+    const days = daySets[index].size;
+    averages.push({ label: labels[index], seconds: days > 0 ? sums[index] / days : 0 });
+  }
+
+  return averages;
+}
+
+/**
  * Split watch counts into weekday (Mon-Fri) and weekend (Sat-Sun).
  *
  * @param {Array<Object>} entries
@@ -398,19 +518,26 @@ export function getLateNightWatchCount(entries) {
  * @returns {Stats}
  */
 export function computeStats(entries) {
-  return {
+  const stats = {
     totalVideosWatched: entries.length,
     totalWatchTimeSeconds: getTotalWatchTimeSeconds(entries),
     topChannels: getTopChannels(entries, 5),
     topics: getTopicCounts(entries, 5),
     watchedPerMonth: getWatchedPerMonth(entries),
     busiestDay: getBusiestDay(entries),
+    busiestMonth: getBusiestMonth(entries),
     busiestHour: getBusiestHour(entries),
+    busiestWeekday: getBusiestWeekday(entries),
     daysWithActivity: getDaysWithActivity(entries),
     firstWatch: getFirstWatch(entries),
     longestSession: getLongestSession(entries),
     watchedByWeekday: getWatchedByWeekday(entries),
+    watchedByHour: getWatchedByHour(entries),
+    averageWatchSecondsPerWeekday: getAverageWatchSecondsPerWeekday(entries),
     weekdayWeekendSplit: getWeekdayWeekendSplit(entries),
     lateNightWatchCount: getLateNightWatchCount(entries),
+    averageCompletion: getAverageCompletion(entries),
   };
+
+  return stats;
 }
