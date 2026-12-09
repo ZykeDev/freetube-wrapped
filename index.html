@@ -80,29 +80,30 @@
     </header>
 
     <main class="page">
-      <p class="eyebrow">FreeTube Wrapped</p>
-      <h1>Your year in watching</h1>
-      <p class="lede">
-        A recap built from your own FreeTube history. It never leaves this browser tab — no
-        accounts, no uploads, no telemetry.
-      </p>
-      <section class="upload" aria-labelledby="upload-heading">
-        <h2 class="upload__heading" id="upload-heading">Step 1 — Load your history</h2>
+      <h1>FreeTube Wrapped</h1>
+      <section class="upload" aria-labelledby="upload-heading" data-upload-section>
+        <h2 class="upload__heading" id="upload-heading">Step 1: Load your history</h2>
         <p class="upload__lede">
-          Drop your FreeTube history export below, or pick a file. FreeTube keeps watch history in
-          a database file, so only <code>.db</code> files are accepted for now.
+          Your FreeTube history is stored in a history.db file. Upload it here to analyze your Wrapped.
         </p>
 
         <label class="dropzone" data-dropzone>
           <input type="file" accept=".db" data-file-input />
           <span class="dropzone__title">Drop your <code>history.db</code> here</span>
-          <span class="dropzone__hint">Drag &amp; drop or click to browse — .db files only</span>
         </label>
 
         <p class="upload__meta" data-upload-meta hidden></p>
       </section>
 
-      <p class="status" data-status role="status">Drop your FreeTube history file to begin.</p>
+      <section class="analyzing" data-analyzing-section aria-live="polite" hidden>
+        <h2 class="upload__heading">Step 2: Analyzing your history</h2>
+        <p class="analyzing__lede">
+          We're going through your watch history to build your Wrapped. Everything stays in this
+          browser tab.
+        </p>
+        <div class="analyzing__spinner" aria-hidden="true"></div>
+        <p class="analyzing__status" role="status">Analyzing your history…</p>
+      </section>
 
       <div class="deck" data-deck></div>
 
@@ -116,5 +117,9 @@
         </button>
       </div>
     </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__version" aria-label="Release version">v0.1.1 | 2026 | built by <a href="https://x.com/zyke__" target="_blank" class="no-text-decoration">@zyke</a></p>
+    </footer>
   </body>
 </html>

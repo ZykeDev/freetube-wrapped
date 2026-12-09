@@ -12,10 +12,14 @@
  * @property {Array<{ topic: string, count: number }>} topics
  * @property {Array<{ month: number, label: string, count: number }>} watchedPerMonth
  * @property {{ day: string, label: string, count: number } | null} busiestDay
+ * @property {{ hour: number, label: string, count: number } | null} busiestHour
  * @property {number} daysWithActivity
- * @property {Object} firstWatch First watch of the period, or null.
- * @property {Object} longestSession Longest watching session, or null.
+ * @property {Object | null} firstWatch First watch of the period, or null.
+ * @property {{ start: number, end: number, watchSeconds: number } | null} longestSession
+ * @property {{ start: number, end: number, gapSeconds: number } | null} longestGap
  * @property {Array<{ label: string, count: number }>} watchedByWeekday
+ * @property {{ weekday: number, weekend: number }} weekdayWeekendSplit
+ * @property {number} lateNightWatchCount Watches between 00:00 and 04:59 UTC.
  */
 
 const TOPIC_RULES = [
@@ -301,6 +305,93 @@ export function getWatchedByWeekday(entries) {
 }
 
 /**
+ * The hour (UTC) with the most watches, or null when there is no watch timestamp.
+ *
+ * @param {Array<Object>} entries
+ * @returns {{ hour: number, label: string, count: number } | null}
+ */
+export function getBusiestHour(entries) {
+  const counts = new Array(24).fill(0);
+
+  for (const entry of entries) {
+    if (!entry.timeWatched) {
+      continue;
+    }
+
+    counts[new Date(entry.timeWatched).getUTCHours()] += 1;
+  }
+
+  let bestHour = -1;
+  let bestCount = 0;
+
+  for (let hour = 0; hour < counts.length; hour += 1) {
+    if (counts[hour] > bestCount) {
+      bestHour = hour;
+      bestCount = counts[hour];
+    }
+  }
+
+  if (bestHour === -1) {
+    return null;
+  }
+
+  return {
+    hour: bestHour,
+    label: `${String(bestHour).padStart(2, '0')}:00`,
+    count: bestCount,
+  };
+}
+
+/**
+ * Split watch counts into weekday (Mon-Fri) and weekend (Sat-Sun).
+ *
+ * @param {Array<Object>} entries
+ * @returns {{ weekday: number, weekend: number }}
+ */
+export function getWeekdayWeekendSplit(entries) {
+  let weekday = 0;
+  let weekend = 0;
+
+  for (const entry of entries) {
+    if (!entry.timeWatched) {
+      continue;
+    }
+
+    const day = new Date(entry.timeWatched).getUTCDay();
+    if (day === 0 || day === 6) {
+      weekend += 1;
+    } else {
+      weekday += 1;
+    }
+  }
+
+  return { weekday, weekend };
+}
+
+/**
+ * Number of watches that happened in the late-night window (00:00-04:59 UTC).
+ *
+ * @param {Array<Object>} entries
+ * @returns {number}
+ */
+export function getLateNightWatchCount(entries) {
+  let count = 0;
+
+  for (const entry of entries) {
+    if (!entry.timeWatched) {
+      continue;
+    }
+
+    const hour = new Date(entry.timeWatched).getUTCHours();
+    if (hour < 5) {
+      count += 1;
+    }
+  }
+
+  return count;
+}
+
+/**
  * Aggregates a recap-year-filtered history into the stats consumed by the slides.
  *
  * @param {Array<Object>} entries
@@ -314,9 +405,12 @@ export function computeStats(entries) {
     topics: getTopicCounts(entries, 5),
     watchedPerMonth: getWatchedPerMonth(entries),
     busiestDay: getBusiestDay(entries),
+    busiestHour: getBusiestHour(entries),
     daysWithActivity: getDaysWithActivity(entries),
     firstWatch: getFirstWatch(entries),
     longestSession: getLongestSession(entries),
     watchedByWeekday: getWatchedByWeekday(entries),
+    weekdayWeekendSplit: getWeekdayWeekendSplit(entries),
+    lateNightWatchCount: getLateNightWatchCount(entries),
   };
 }
