@@ -53,7 +53,7 @@ export function normalizeHistoryEntry(raw) {
     lengthSeconds: toNumber(raw.lengthSeconds),
     watchProgress: toNumber(raw.watchProgress),
     timeWatched: toNumber(raw.timeWatched),
-    isLive: raw.isLive === true,
+    isLive: raw.isLive,
     type: typeof raw.type === 'string' ? raw.type : null,
   };
 }
