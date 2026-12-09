@@ -1,8 +1,8 @@
 /**
  * App bootstrap.
  *
- * Wires the theme, the history-ingestion screen, and the recap deck. The rest of the pipeline
- * (parse, analyze, slides) plugs in here as later phases land.
+ * Wires the theme, the history-ingestion screen, and the story recap. The pipeline is unchanged
+ * from the rest of the project: parse → normalize → filter the recap year → aggregate → present.
  */
 
 import { initTheme } from './theme.js';
@@ -10,45 +10,19 @@ import { initUpload } from './ui/upload.js';
 import { parseJsonLines } from './parse/jsonl.js';
 import { normalizeHistoryEntries, filterHistoryToYear } from './model/history.js';
 import { computeStats } from './analyze/stats.js';
-import { createDeck } from './deck/index.js';
-import { createSlides } from './slides/index.js';
+import { createStory } from './story/index.js';
+import { buildCards } from './story/cards/index.js';
 
-const deckMount = document.querySelector('[data-deck]');
-const deckNavWrap = document.querySelector('[data-deck-nav-wrap]');
+const storyMount = document.querySelector('[data-story]');
 const uploadSection = document.querySelector('[data-upload-section]');
 const analyzingSection = document.querySelector('[data-analyzing-section]');
+const siteHeader = document.querySelector('.site-header');
+const siteFooter = document.querySelector('.site-footer');
 
 const RECAP_YEAR = 2026;
 const ANALYZE_MIN_MS = 3000;
 
-let deck = null;
-
-function setDeckCounter(index) {
-  const counter = document.querySelector('[data-deck-counter]');
-
-  if (counter && deck) {
-    counter.textContent = `${index + 1} / ${deck.getCount()}`;
-  }
-}
-
-function wireDeckNavigation() {
-  const prevButton = document.querySelector('[data-deck-nav="prev"]');
-  const nextButton = document.querySelector('[data-deck-nav="next"]');
-
-  prevButton?.addEventListener('click', () => deck?.prev());
-  nextButton?.addEventListener('click', () => deck?.next());
-}
-
-function renderDeck(ctx) {
-  if (!deck) {
-    deck = createDeck({ mount: deckMount, slides: createSlides(), ctx, onChange: setDeckCounter });
-    deckNavWrap.hidden = false;
-    wireDeckNavigation();
-    return;
-  }
-
-  deck.update(ctx);
-}
+let story = null;
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -71,15 +45,42 @@ function afterPaint() {
   });
 }
 
+function showStory(ctx) {
+  const cards = buildCards(ctx);
+
+  story = createStory({
+    mount: storyMount,
+    cards,
+    ctx,
+    onExit: closeStory,
+  });
+
+  storyMount.hidden = false;
+  siteHeader.hidden = true;
+  siteFooter.hidden = true;
+  document.body.classList.add('is-story');
+}
+
+function closeStory() {
+  story?.destroy();
+  story = null;
+  storyMount.replaceChildren();
+  storyMount.hidden = true;
+  siteHeader.hidden = false;
+  siteFooter.hidden = false;
+  document.body.classList.remove('is-story');
+  uploadSection.hidden = false;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
 // Init dark/light themes
 initTheme();
 
 initUpload({
   onFileAccepted: async (file) => {
-    // Enter step 2: hide the upload form, show the analyzing state, and keep the deck nav hidden
-    // until the slides are actually ready.
+    // Step 2: hide the upload form, show the analyzing state, and keep the story hidden until the
+    // cards are actually ready.
     uploadSection.hidden = true;
-    deckNavWrap.hidden = true;
     analyzingSection.hidden = false;
 
     // Let the analyzing state paint before the (potentially blocking) parse + analysis work.
@@ -100,7 +101,7 @@ initUpload({
       }
 
       analyzingSection.hidden = true;
-      renderDeck({ entries: yearEntries, stats, year: RECAP_YEAR });
+      showStory({ entries: yearEntries, stats, year: RECAP_YEAR });
     } catch (error) {
       // Never leave the user stuck on the spinner if the file turns out to be unreadable.
       analyzingSection.hidden = true;
