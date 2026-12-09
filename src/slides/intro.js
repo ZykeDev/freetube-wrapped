@@ -16,11 +16,7 @@ export function renderIntro(ctx) {
   const lede = document.createElement('p');
   lede.className = 'slide__lede';
   lede.textContent = 'A recap built from your own FreeTube history — entirely in your browser.';
-
-  const note = document.createElement('p');
-  note.className = 'slide__note';
-  note.textContent = 'No accounts, no uploads, no telemetry.';
-
-  slide.append(eyebrow, heading, lede, note);
+  
+  slide.append(eyebrow, heading, lede);
   return slide;
 }
