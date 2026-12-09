@@ -39,6 +39,15 @@ export function formatClock(epochMs) {
   });
 }
 
+/** Formats an hour-of-day bucket (0-23) as an American clock time, e.g. 14 → "2:00 PM". */
+export function formatHour12(hour) {
+  const h24 = Number.isFinite(hour) ? Math.floor(hour) : 0;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const hour12 = h24 % 12 === 0 ? 12 : h24 % 12;
+
+  return `${hour12}:00 ${period}`;
+}
+
 export function formatBytes(bytes) {
   const size = Number.isFinite(bytes) ? Math.max(0, Math.floor(bytes)) : 0;
 

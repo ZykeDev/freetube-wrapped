@@ -15,7 +15,6 @@ import { renderHours } from './hours.js';
 import { renderSession } from './session.js';
 import { renderTopics } from './topics.js';
 import { renderFirstWatch } from './first-watch.js';
-import { renderPersona } from './persona.js';
 import { renderSummary } from './summary.js';
 import { renderEmpty } from './empty.js';
 
@@ -41,7 +40,6 @@ export function buildCards(ctx) {
     { key: 'session', duration: 7500, render: renderSession },
     { key: 'topics', duration: 9000, render: renderTopics },
     { key: 'first-watch', duration: 8500, render: renderFirstWatch },
-    { key: 'persona', duration: 9000, render: renderPersona },
     { key: 'summary', duration: 0, render: renderSummary },
   ];
 }

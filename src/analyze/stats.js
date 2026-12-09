@@ -21,10 +21,11 @@
  * @property {{ start: number, end: number, gapSeconds: number } | null} longestGap
  * @property {Array<{ label: string, count: number }>} watchedByWeekday
  * @property {number[]} watchedByHour Watch counts per hour of day (0-23, UTC).
+ * @property {Array<{ label: string, seconds: number }>} averageWatchSecondsPerWeekday Average
+ * consumed watch seconds per weekday (Monday..Sunday), 0 when the user never watched that day.
  * @property {{ weekday: number, weekend: number }} weekdayWeekendSplit
  * @property {number} lateNightWatchCount Watches between 00:00 and 04:59 UTC.
  * @property {number} averageCompletion Mean watched fraction (0-1) of entries with a length.
- * @property {{ title: string, blurb: string }} persona One-line watching personality.
  */
 
 const TOPIC_RULES = [
@@ -268,62 +269,6 @@ export function getAverageCompletion(entries) {
 }
 
 /**
- * A playful watching personality, picked from the strongest signal in the stats.
- *
- * @param {Array<Object>} entries
- * @param {Omit<Stats, 'persona'>} stats
- * @returns {{ title: string, blurb: string }}
- */
-export function getPersona(entries, stats) {
-  const total = stats.totalVideosWatched;
-  const splitTotal = stats.weekdayWeekendSplit.weekday + stats.weekdayWeekendSplit.weekend;
-  const lateShare = total > 0 ? stats.lateNightWatchCount / total : 0;
-  const weekendShare = splitTotal > 0 ? stats.weekdayWeekendSplit.weekend / splitTotal : 0;
-  const topChannelShare = total > 0 ? (stats.topChannels[0]?.count ?? 0) / total : 0;
-  const completion = getAverageCompletion(entries);
-
-  if (lateShare >= 0.3) {
-    return {
-      title: 'The Night Owl',
-      blurb: 'One in three of your watches happened after midnight. The late-night algorithm knows you well.',
-    };
-  }
-
-  if (completion >= 0.8 && total > 20) {
-    return {
-      title: 'The Completionist',
-      blurb: "You don't sample videos, you finish them. Leaving before the credits feels wrong.",
-    };
-  }
-
-  if (topChannelShare >= 0.25 && total > 20) {
-    return {
-      title: 'The Loyal Viewer',
-      blurb: 'A quarter of your year went to a single channel. When you find a favourite, you stay.',
-    };
-  }
-
-  if (weekendShare >= 0.5) {
-    return {
-      title: 'The Weekend Warrior',
-      blurb: 'Your weekdays are for living; your weekends are for watching. Balance, of a kind.',
-    };
-  }
-
-  if (total >= 500) {
-    return {
-      title: 'The Marathoner',
-      blurb: 'Hundreds of videos in a year is not a habit, it is a lifestyle. Respect.',
-    };
-  }
-
-  return {
-    title: 'The Curious Viewer',
-    blurb: 'A bit of everything, whenever it caught your eye. Your history is a tour of your curiosity.',
-  };
-}
-
-/**
  * Number of distinct days with at least one watch in the given entries (UTC).
  *
  * @param {Array<Object>} entries
@@ -486,6 +431,38 @@ export function getWatchedByHour(entries) {
 }
 
 /**
+ * Average consumed watch seconds per weekday (Monday..Sunday), derived from the watches that
+ * landed on each weekday. Zero for weekdays the user never watched on.
+ *
+ * @param {Array<Object>} entries
+ * @returns {Array<{ label: string, seconds: number }>}
+ */
+export function getAverageWatchSecondsPerWeekday(entries) {
+  const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const sums = new Array(7).fill(0);
+  const daySets = Array.from({ length: 7 }, () => new Set());
+
+  for (const entry of entries) {
+    if (!entry.timeWatched) {
+      continue;
+    }
+
+    const index = (new Date(entry.timeWatched).getUTCDay() + 6) % 7;
+    sums[index] += Math.min(entry.watchProgress ?? 0, entry.lengthSeconds ?? 0);
+    daySets[index].add(new Date(entry.timeWatched).toISOString().slice(0, 10));
+  }
+
+  const averages = [];
+
+  for (let index = 0; index < labels.length; index += 1) {
+    const days = daySets[index].size;
+    averages.push({ label: labels[index], seconds: days > 0 ? sums[index] / days : 0 });
+  }
+
+  return averages;
+}
+
+/**
  * Split watch counts into weekday (Mon-Fri) and weekend (Sat-Sun).
  *
  * @param {Array<Object>} entries
@@ -556,10 +533,11 @@ export function computeStats(entries) {
     longestSession: getLongestSession(entries),
     watchedByWeekday: getWatchedByWeekday(entries),
     watchedByHour: getWatchedByHour(entries),
+    averageWatchSecondsPerWeekday: getAverageWatchSecondsPerWeekday(entries),
     weekdayWeekendSplit: getWeekdayWeekendSplit(entries),
     lateNightWatchCount: getLateNightWatchCount(entries),
     averageCompletion: getAverageCompletion(entries),
   };
 
-  return { ...stats, persona: getPersona(entries, stats) };
+  return stats;
 }
