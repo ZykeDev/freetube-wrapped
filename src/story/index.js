@@ -313,6 +313,7 @@ export function createStory({ mount, cards, ctx, onChange, onExit }) {
 
     if (previous) {
       previous.classList.add('is-leaving');
+      // Fade the outgoing slide quickly so its text doesn't show through the entering wipe.
       window.setTimeout(() => previous.remove(), animate ? WIPE_MS : 0);
     }
   }
